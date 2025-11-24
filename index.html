@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Nour — Sales CRM</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap');
+
+body {
+  margin:0;
+  font-family:'Poppins',sans-serif;
+  min-height:100vh;
+  overflow-x:hidden;
+  padding:20px;
+  background:#fdeaf2;
+  position:relative;
+}
+
+/* Floating butterflies animation */
+.butterfly {
+  position:absolute;
+  width:50px;
+  opacity:0.6;
+  pointer-events:none;
+  animation: float 15s linear infinite;
+}
+@keyframes float {
+  0% { transform: translateY(0) translateX(0) rotate(0deg); }
+  25% { transform: translateY(-50px) translateX(30px) rotate(20deg);}
+  50% { transform: translateY(-100px) translateX(-20px) rotate(-20deg);}
+  75% { transform: translateY(-50px) translateX(25px) rotate(15deg);}
+  100% { transform: translateY(0) translateX(0) rotate(0deg);}
+}
+
+.container{
+  max-width:700px;
+  margin:50px auto;
+  background:rgba(255,255,255,0.9);
+  padding:30px;
+  border-radius:25px;
+  box-shadow:0 8px 25px rgba(0,0,0,0.08);
+  position:relative;
+  z-index:10;
+}
+
+h1{text-align:center;color:#b4577c;margin-bottom:25px;font-size:28px;font-weight:700;}
+label{display:block;margin:10px 0 5px;font-weight:600;color:#7a4a60;text-align:left;}
+input,select,textarea,button{width:100%;padding:12px;border-radius:12px;border:1px solid #e4c6d4;margin-bottom:12px;font-size:15px;background:rgba(255,247,251,0.8);outline:none;}
+input:focus,select:focus,textarea:focus{border-color:#d08bab;background:rgba(255,241,250,0.9);}
+button{background:#d08bab;color:white;border:none;cursor:pointer;transition:.3s;}
+button:hover{background:#b96a8b;}
+.wa-btn{display:inline-block;padding:10px 16px;background:#25D366;color:white;border-radius:8px;text-decoration:none;font-weight:600;margin-top:10px;}
+.pink-btn{background:#f28fb5;color:white;border:none;border-radius:12px;padding:12px;cursor:pointer;font-weight:600;margin-top:10px;transition:.3s;}
+.pink-btn:hover{background:#e5679d;}
+.pink-btn.clear-history{background:#ff5b7f;}
+.pink-btn.clear-history:hover{background:#e03a5f;}
+.filter-box{margin-top:10px;margin-bottom:10px;display:flex;gap:10px;flex-wrap:wrap;}
+.filter-box input, .filter-box select{flex:1; min-width:120px;}
+.filter-box button{flex:none; padding:10px 15px; font-size:14px;}
+
+/* Responsive table for mobile */
+table{width:100%;border-collapse:collapse;margin-top:20px;font-size:14px;}
+th,td{padding:6px;border-bottom:1px solid #f3cddb;text-align:center;}
+th{background:#f7d1e1;font-weight:700;}
+@media (max-width:500px){
+  table, thead, tbody, th, td, tr{display:block;}
+  th{position:absolute;top:-9999px;left:-9999px;}
+  tr{margin-bottom:15px;}
+  td{border:none;position:relative;padding-left:50%;}
+  td:before{position:absolute;top:6px;left:6px;width:45%;white-space:nowrap;font-weight:700;}
+  td:nth-of-type(1):before{content:"Phone";}
+  td:nth-of-type(2):before{content:"Status";}
+  td:nth-of-type(3):before{content:"Note";}
+  td:nth-of-type(4):before{content:"Comment";}
+  td:nth-of-type(5):before{content:"Date";}
+  td:nth-of-type(6):before{content:"Time";}
+}
+</style>
+</head>
+<body>
+
+<!-- Floating butterflies -->
+<img src="فراشة الجميلة.jpeg" class="butterfly" style="top:10%; left:5%; animation-duration:12s;">
+<img src="فراشة الجميلة.jpeg" class="butterfly" style="top:30%; left:80%; animation-duration:16s;">
+<img src="فراشة الجميلة.jpeg" class="butterfly" style="top:60%; left:20%; animation-duration:14s;">
+<img src="فراشة الجميلة.jpeg" class="butterfly" style="top:80%; left:70%; animation-duration:18s;">
+
+<div class="container">
+<h1>🌸 Nour — Sales CRM 🌸</h1>
+
+<label>Phone Number</label>
+<input id="phone" type="text" placeholder="Enter phone…">
+
+<label>Status</label>
+<select id="status">
+<option>Interested</option>
+<option>Not Interested</option>
+<option>No Answer</option>
+<option>Call Later</option>
+<option>WhatsApp Sent</option>
+<option>Duplicate</option>
+<option>Outside Service</option>
+</select>
+
+<label>Notes</label>
+<textarea id="note" rows="3" placeholder="Write notes…"></textarea>
+
+<label>Comment</label>
+<textarea id="comment" rows="2" placeholder="Write comment…"></textarea>
+
+<button id="submitBtn">Save Entry</button>
+<a id="waBtn" href="#" target="_blank" class="wa-btn" style="display:none;">📱 Open WhatsApp</a>
+
+<div class="filter-box">
+<input id="filterPhone" placeholder="Filter by phone…">
+<select id="filterStatus">
+<option value="">All Status</option>
+<option>Interested</option>
+<option>Not Interested</option>
+<option>No Answer</option>
+<option>Call Later</option>
+<option>WhatsApp Sent</option>
+<option>Duplicate</option>
+<option>Outside Service</option>
+</select>
+<button id="clearFilters" class="pink-btn">Clear Filters</button>
+</div>
+
+<button id="historyBtn" class="pink-btn">Show / Edit Entries</button>
+<button id="clearHistoryBtn" class="pink-btn clear-history">Clear All History</button>
+<div id="historyBox"></div>
+</div>
+
+<script>
+const phoneInput=document.getElementById("phone");
+const statusInput=document.getElementById("status");
+const noteInput=document.getElementById("note");
+const commentInput=document.getElementById("comment");
+const submitBtn=document.getElementById("submitBtn");
+const waBtn=document.getElementById("waBtn");
+const historyBtn=document.getElementById("historyBtn");
+const historyBox=document.getElementById("historyBox");
+const filterPhone=document.getElementById("filterPhone");
+const filterStatus=document.getElementById("filterStatus");
+const clearFilters=document.getElementById("clearFilters");
+const clearHistoryBtn=document.getElementById("clearHistoryBtn");
+
+let historyData=[];
+
+function loadHistory(){
+  const stored=localStorage.getItem("nourSalesHistory");
+  if(stored) historyData=JSON.parse(stored);
+}
+
+function saveHistoryLocal(entry){
+  historyData.push(entry);
+  localStorage.setItem("nourSalesHistory",JSON.stringify(historyData));
+}
+
+function updateEntry(idx,key,value){
+  historyData[idx][key]=value;
+  localStorage.setItem("nourSalesHistory",JSON.stringify(historyData));
+}
+
+function renderHistory(){
+  if(historyData.length===0){historyBox.innerHTML="<p>No entries yet.</p>";return;}
+  let html="<table><tr><th>Phone</th><th>Status</th><th>Note</th><th>Comment</th><th>Date</th><th>Time</th></tr>";
+  const phoneFilterVal=filterPhone.value.trim();
+  const statusFilterVal=filterStatus.value;
+  historyData.forEach((item,index)=>{
+    if(phoneFilterVal && !item.phone.includes(phoneFilterVal)) return;
+    if(statusFilterVal && item.status!==statusFilterVal) return;
+    html+=`<tr>
+      <td><input value="${item.phone}" onchange="updateEntry(${index},'phone',this.value)"></td>
+      <td>
+        <select onchange="updateEntry(${index},'status',this.value)">
+          <option${item.status==="Interested"?" selected":""}>Interested</option>
+          <option${item.status==="Not Interested"?" selected":""}>Not Interested</option>
+          <option${item.status==="No Answer"?" selected":""}>No Answer</option>
+          <option${item.status==="Call Later"?" selected":""}>Call Later</option>
+          <option${item.status==="WhatsApp Sent"?" selected":""}>WhatsApp Sent</option>
+          <option${item.status==="Duplicate"?" selected":""}>Duplicate</option>
+          <option${item.status==="Outside Service"?" selected":""}>Outside Service</option>
+        </select>
+      </td>
+      <td><input value="${item.note}" onchange="updateEntry(${index},'note',this.value)"></td>
+      <td><input value="${item.comment}" onchange="updateEntry(${index},'comment',this.value)"></td>
+      <td><input value="${item.date}" onchange="updateEntry(${index},'date',this.value)"></td>
+      <td><input value="${item.time}" onchange="updateEntry(${index},'time',this.value)"></td>
+    </tr>`;
+  });
+  html+="</table>";
+  historyBox.innerHTML=html;
+}
+
+phoneInput.addEventListener("input",()=>{
+  const num=phoneInput.value.replace(/\D/g,"");
+  if(num.length>=5){waBtn.style.display="inline-block"; waBtn.href="https://wa.me/"+num;}else waBtn.style.display="none";
+});
+
+submitBtn.addEventListener("click",()=>{
+  const phone=phoneInput.value.trim();
+  const status=statusInput.value;
+  const note=noteInput.value.trim();
+  const comment=commentInput.value.trim();
+  if(!phone){alert("Phone is required");return;}
+  const now=new Date();
+  const egyptOffset=2*60;
+  const localOffset=now.getTimezoneOffset();
+  const egyptTime=new Date(now.getTime()+(egyptOffset+localOffset)*60000);
+  const entry={phone,status,note,comment,date:egyptTime.toLocaleDateString("en-GB"),time:egyptTime.toLocaleTimeString("en-GB")};
+  saveHistoryLocal(entry);
+  renderHistory();
+  alert("Saved!");
+  phoneInput.value=""; noteInput.value=""; commentInput.value="";
+});
+
+historyBtn.addEventListener("click",()=>{
+  historyBox.style.display=historyBox.style.display==="block"?"none":"block";
+  renderHistory();
+});
+
+filterPhone.addEventListener("input", renderHistory);
+filterStatus.addEventListener("change", renderHistory);
+clearFilters.addEventListener("click", ()=>{
+  filterPhone.value=""; filterStatus.value=""; renderHistory();
+});
+
+clearHistoryBtn.addEventListener("click",()=>{
+  if(confirm("Are you sure you want to clear all history?")){
+    historyData=[]; localStorage.removeItem("nourSalesHistory"); renderHistory();
+  }
+});
+
+loadHistory(); renderHistory();
+</script>
+</body>
+</html>
